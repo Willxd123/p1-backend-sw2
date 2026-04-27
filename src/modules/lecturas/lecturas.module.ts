@@ -8,6 +8,7 @@ import { EventoAlerta } from './entities/evento-alerta.entity';
 import { TelemetryGateway } from './gateways/telemetry.gateway';
 import { EventoAlertaService } from './services/evento_alerta.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { EventoAlertaExportService } from './services/evento-alerta-export.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     NotificationsModule
   ],
   controllers: [LecturasController],
-  providers: [LecturasService, TelemetryGateway, EventoAlertaService],
-  exports: [LecturasService, TelemetryGateway, EventoAlertaService],
+  providers: [LecturasService, TelemetryGateway, EventoAlertaService, EventoAlertaExportService],
+  exports: [LecturasService, TelemetryGateway, EventoAlertaService, EventoAlertaExportService],
 })
 export class LecturasModule {}

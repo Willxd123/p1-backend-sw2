@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, OneToOne } from 'typeorm';
+import { UbicacionGpsActual } from './ubicacion-gps-actual.entity';
 
 export enum DispositivoEstado {
   ACTIVO = 'activo',
@@ -28,4 +29,7 @@ export class DispositivoSuscrito {
 
   @Column({ name: 'total_alertas_recibidas', default: 0 })
   totalAlertasRecibidas: number;
+
+  @OneToOne(() => UbicacionGpsActual, (gps) => gps.dispositivo)
+  gps: UbicacionGpsActual;
 }

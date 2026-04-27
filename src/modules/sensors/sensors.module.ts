@@ -8,12 +8,14 @@ import { LecturaSensores } from '../lecturas/entities/lectura-sensor.entity';
 import { EventoAlerta } from '../lecturas/entities/evento-alerta.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { LecturasModule } from '../lecturas/lecturas.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Sensor, LecturaSensores, EventoAlerta]),
     NotificationsModule,
     LecturasModule,
+    AuthModule,
   ],
   controllers: [SensorsController, AdminSensorsController],
   providers: [SensorsService],

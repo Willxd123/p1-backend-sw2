@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+} from 'typeorm';
 
 export enum EstadoConexion {
   CONECTADO = 'conectado',
@@ -37,7 +44,11 @@ export class Sensor {
   })
   estadoConexion: EstadoConexion;
 
-  @Column({ type: 'timestamp', nullable: true, name: 'ultima_lectura_timestamp' })
+  @Column({
+    type: 'timestamp',
+    nullable: true,
+    name: 'ultima_lectura_timestamp',
+  })
   ultimaLecturaTimestamp: Date;
 
   @Column({ name: 'token_autenticacion', unique: true })
@@ -48,4 +59,7 @@ export class Sensor {
 
   @Column({ type: 'timestamp', nullable: true, name: 'fecha_ultima_conexion' })
   fechaUltimaConexion: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date;
 }

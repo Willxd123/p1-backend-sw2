@@ -105,6 +105,12 @@ export class NotificationsService {
             title: '🚨 Alerta SIAT-CD',
             body: message,
           },
+          data: {
+            lat: sensorLat.toString(),
+            lon: sensorLon.toString(),
+            type: 'PROXIMITY_ALERT',
+            sensorId: evento.sensorId,
+          },
           // Configuración crítica para Android: muestra el pop-up (Heads-up)
           android: {
             priority: 'high' as const,
@@ -207,14 +213,19 @@ export class NotificationsService {
     }));
   }
 
-  async getCoverageAuditory(page: number = 1, limit: number = 10) {
-    const [data, total] = await this.notificacionRepository.findAndCount({
-      relations: ['eventoAlerta', 'eventoAlerta.sensor'],
-      order: { timestampEnvio: 'DESC' },
-      take: limit,
-      skip: (page - 1) * limit,
-    });
+  async getCoverageAuditory(page: number = 1, limit: number = 10, sensorId?: string) {
+    const query = this.notificacionRepository.createQueryBuilder('notif')
+      .leftJoinAndSelect('notif.eventoAlerta', 'evento')
+      .leftJoinAndSelect('evento.sensor', 'sensor')
+      .orderBy('notif.timestampEnvio', 'DESC')
+      .take(limit)
+      .skip((page - 1) * limit);
 
+    if (sensorId) {
+      query.andWhere('sensor.id = :sensorId', { sensorId });
+    }
+
+    const [data, total] = await query.getManyAndCount();
     return { data, total, page, limit };
   }
 
@@ -222,13 +233,28 @@ export class NotificationsService {
     const limitDate = new Date();
     limitDate.setDate(limitDate.getDate() - days);
 
-    // Dispositivos cuya última actualización GPS fue hace más de 'days' días
-    // O que nunca han tenido GPS update y su fecha de suscripción es antigua
     return this.dispRepository.createQueryBuilder('disp')
-      .leftJoin('ubicaciones_gps_actual', 'gps', 'gps.dispositivo_id = disp.id')
+      .leftJoinAndSelect('ubicaciones_gps_actual', 'gps', 'gps.dispositivo_id = disp.id')
       .where('disp.estado = :estado', { estado: DispositivoEstado.ACTIVO })
       .andWhere('(gps.timestamp_gps < :date OR (gps.timestamp_gps IS NULL AND disp.fecha_suscripcion < :date))', { date: limitDate })
       .getMany();
+  }
+
+  async getInactiveDevicesCsv(days: number = 30) {
+    const devices = await this.getInactiveDevices(days);
+    const header = 'ID,FCM_TOKEN,FECHA_SUSCRIPCION,ALERTAS_RECIBIDAS\n';
+    const rows = devices.map(d => 
+      `${d.id},${d.fcmToken},${d.fechaSuscripcion.toISOString()},${d.totalAlertasRecibidas}`
+    ).join('\n');
+    return header + rows;
+  }
+
+  async getSubscribersWithLocations() {
+    return this.dispRepository.find({
+      where: { estado: DispositivoEstado.ACTIVO },
+      relations: ['gps'],
+      order: { gps: { timestampGps: 'DESC' } }
+    });
   }
 
   // Principio SRP: Mantener el cálculo matemático separado

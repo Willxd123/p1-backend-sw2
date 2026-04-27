@@ -26,13 +26,27 @@ export class AdminNotificationsController {
   getCoverage(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
+    @Query('sensorId') sensorId?: string,
   ) {
-    return this.notificationsService.getCoverageAuditory(Number(page), Number(limit));
+    return this.notificationsService.getCoverageAuditory(Number(page), Number(limit), sensorId);
   }
 
   @Get('inactive-devices')
   @ApiOperation({ summary: 'Listar dispositivos inactivos > 30 días (CU11)' })
   getInactive(@Query('days') days: number = 30) {
     return this.notificationsService.getInactiveDevices(Number(days));
+  }
+
+  @Get('export-inactive')
+  @ApiOperation({ summary: 'Exportar CSV de dispositivos inactivos (CU11)' })
+  async exportInactive(@Query('days') days: number = 30) {
+    const csv = await this.notificationsService.getInactiveDevicesCsv(Number(days));
+    return csv; // Servido como string para que el front lo descargue directamente
+  }
+
+  @Get('subscribers')
+  @ApiOperation({ summary: 'Listado de suscriptores con ubicación actual (CU6)' })
+  getSubscribers() {
+    return this.notificationsService.getSubscribersWithLocations();
   }
 }
