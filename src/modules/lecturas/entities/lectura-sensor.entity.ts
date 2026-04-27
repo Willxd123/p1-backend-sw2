@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 import { Sensor } from '../../sensors/entities/sensor.entity';
 
 export enum EstadoRiesgo {
@@ -36,7 +44,13 @@ export class LecturaSensores {
   @CreateDateColumn({ type: 'timestamp', name: 'timestamp_lectura' })
   timestampLectura: Date;
 
-  @Column({ type: 'decimal', precision: 8, scale: 4, name: 'velocidad_ascenso_cms', nullable: true })
+  @Column({
+    type: 'decimal',
+    precision: 8,
+    scale: 4,
+    name: 'velocidad_ascenso_cms',
+    nullable: true,
+  })
   velocidadAscensoCms: number;
 
   @Column({ name: 'tiempo_estimado_desborde_min', nullable: true })

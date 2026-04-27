@@ -4,7 +4,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthService } from './services/auth.service';
+import { AdminUserService } from './services/admin-user.service';
 import { AuthController } from './controllers/auth.controller';
+import { AdminUserController } from './controllers/admin-user.controller';
 import { UsuarioAdmin } from './entities/usuario-admin.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
@@ -21,8 +23,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       }),
     }),
   ],
-  providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
-  exports: [AuthService],
+  providers: [AuthService, AdminUserService, JwtStrategy],
+  controllers: [AuthController, AdminUserController],
+  exports: [AuthService, AdminUserService],
 })
 export class AuthModule {}

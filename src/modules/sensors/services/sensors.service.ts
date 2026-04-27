@@ -88,6 +88,7 @@ export class SensorsService implements OnModuleInit {
 
     // 3. Emitir por WebSockets para el Frontend (Tiempo Real)
     this.telemetryGateway.broadcastReading({
+      sensorId: sensor.id, // Añadido para que PredictionModal pueda comparar correctamente
       sensorIdUnico: sensor.idUnico,
       nivelCm,
       capacidadPct,
@@ -147,6 +148,8 @@ export class SensorsService implements OnModuleInit {
   async update(id: string, updateDto: any) {
     await this.sensorRepository.update(id, {
       nombreCanal: updateDto.nombre_canal,
+      ubicacionLat: updateDto.ubicacion_lat,
+      ubicacionLon: updateDto.ubicacion_lon,
       umbralNormalPct: updateDto.umbral_normal_pct,
       umbralAlertaPct: updateDto.umbral_alerta_pct,
     });
@@ -155,8 +158,11 @@ export class SensorsService implements OnModuleInit {
 
   // Eliminar sensor (Soft delete)
   async remove(id: string) {
-    await this.sensorRepository.delete(id);
-    return { status: 'success', message: 'Sensor eliminado exitosamente' };
+    await this.sensorRepository.softDelete(id);
+    return {
+      status: 'success',
+      message: 'Sensor eliminado exitosamente (lógicamente)',
+    };
   }
 
   // CU9: Configurar Umbrales

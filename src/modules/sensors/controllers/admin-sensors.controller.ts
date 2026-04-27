@@ -45,9 +45,5 @@ export class AdminSensorsController {
     return this.sensorsService.updateUmbrales(id, normal, alerta);
   }
 
-  @Post('bomba/:action')
-  @ApiOperation({ summary: 'Encender/Apagar bomba de la maqueta (CU8)' })
-  controlBomba(@Param('action') action: 'on' | 'off') {
-    return this.sensorsService.controlBomba(action);
-  }
+
 }
